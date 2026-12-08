@@ -92,7 +92,8 @@ Node* createNode(int value)
     return n;
 }
 
-// Двойной указатель нужен, чтобы
+// Двойной указатель нужен, чтобы получить адрес самого указателя на структуру head
+// тогда мы сможем обнулить *head, чтобы он не хранил адрес уже несуществующей структуры
 
 void clearList(Node** head)
 {
@@ -114,7 +115,19 @@ void clearList(Node** head)
 //Создание списка из массива
 void buildListFromArray(Node** head, int *mas, int size)
 {
-    //????????????????????
+    clearList(head);
+
+    if (size > 0 && mas != NULL) {
+
+        *head = createNode(mas[0]);
+        Node* current = *head;
+
+        for (int i = 1; i < size; ++i) {
+            current -> next = createNode(mas[i]);
+            current = current -> next;
+        }
+    }
+
 }
 
 
