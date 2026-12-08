@@ -8,7 +8,7 @@
  *   3. Затем сравнение / обмен
  *   4. Индекс продолжает движение
  */
-
+#include <stdlib.h>
 #include <QApplication>
 #include <QWidget>
 #include <QTimer>
@@ -96,7 +96,17 @@ Node* createNode(int value)
 
 void clearList(Node** head)
 {
-    //Реализовать самостоятельно
+    if (head != NULL) {
+
+        Node* current = *head;
+
+        while (current != NULL) {
+            Node* NextNode = current -> next;
+            free(current);
+            current = NextNode;
+        }
+        *head = NULL;
+    }
 
 
 }
