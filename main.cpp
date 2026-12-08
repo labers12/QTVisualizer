@@ -9,6 +9,7 @@
  *   4. Индекс продолжает движение
  */
 #include <stdlib.h>
+#include <time.h>
 #include <QApplication>
 #include <QWidget>
 #include <QTimer>
@@ -144,7 +145,61 @@ int findMax(Node* head)
 //                     Генерация данных. Тут используем вашу функцию по генерации данных
 // ============================================================
 
-//int * crateArray(int size, int minVal, int maxVal, int type)
+int * createArray(int size, int minVal, int maxVal, int type) {
+    if (size > 0) {
+
+    srand(time(NULL));
+
+    if (type == 0) {
+        int *mas = (int*) malloc(size * sizeof(int));
+
+        if (mas == NULL) return NULL;
+
+        for (int i = 0; i < size; ++i) {
+            mas[i] = minVal + rand() % maxVal;
+        }
+
+        return mas;
+    }
+
+    // создание обратно упорядоченного массива
+    else if (type == 1) {
+        int *mas = (int*) malloc(size * sizeof(int));
+
+        if (mas == NULL) return NULL;
+        if (size == 0) return mas;
+
+        mas[0] = maxVal;
+
+        for (int i = 1; i < size; ++i) {
+            mas[i] = mas[i - 1] - 1;
+        }
+
+        return mas;
+    } else if (type == 2) {
+        int *mas = (int*) malloc(size * sizeof(int));
+
+        if (mas == NULL) return NULL;
+        if (size == 0) return mas;
+
+        mas[0] = minVal;
+
+        for (int i = 1; i < size; ++i) {
+            mas[i] = mas[i - 1] + 1;
+        }
+
+        int swaps = 1 + rand() % 4;
+
+        for (int j = 0; j < swaps; ++j) {
+            int idx1 = rand() % size;
+            int idx2 = rand() % size;
+            int temp = mas[idx1];
+            mas[idx1] = mas[idx2];
+            mas[idx2] = temp;
+        }
+        return mas;
+    }
+}
 
 
 
