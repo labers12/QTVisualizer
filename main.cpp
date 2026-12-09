@@ -47,7 +47,7 @@ struct State {
     int   size;
     int   maxValue;
 
-    int   algo;                 // 0 Bubble, 1 Your Method
+    int   algo;                 // 0 Bubble, 1 Simple
 
     int   genMin;
     int   genMax;
@@ -320,6 +320,49 @@ bool stepSimple()
 {
     if (!g.head || g.size < 2) return true;
 
+    if (g.phase == PhaseMove) {
+        if (!g.innerStarted) {
+            g.jNode = g.head;
+            g.innerStarted = true;
+            // показали начальное положение j
+            return false;
+        }
+
+        if (g.jNode && g.jNode->next) {
+            // Готовимся сравнивать текущую пару → запускаем мигание
+            startBlink(g.jNode, g.jNode->next);
+            return false;
+        }
+
+        g.pass++;
+        g.innerStarted = false;
+        g.jNode = nullptr;
+        g.comparing1 = g.comparing2 = nullptr;
+
+        if (g.pass >= g.size - 1)
+            return true;
+
+        g.phase = PhaseMove;
+        return false;
+    }
+
+    if (g.phase == PhaseAction) {
+        g.comparing1 = g.jNode;
+        g.comparing2 = g.jNode->next;
+        g.comparisons++;
+
+        if (g.jNode->value > g.jNode->next->value) {
+            std::swap(g.jNode->value, g.jNode->next->value);
+            g.swaps++;
+        // j перемещается в начало
+            g.jNode = g.head;
+            } else {
+            g.jNode = g.jNode -> next;
+        }
+        g.comparing1 = g.comparing2 = nullptr;
+        g.phase = PhaseMove;       // следующий тик покажет новое положение j
+        return false;
+    }
     return false;
 }
 
