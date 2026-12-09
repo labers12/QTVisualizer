@@ -146,50 +146,40 @@ int findMax(Node* head)
 // ============================================================
 
 int * createArray(int size, int minVal, int maxVal, int type) {
-    if (size > 0) {
+    if (size <= 0) return NULL;
 
     srand(time(NULL));
 
+    // случайный
     if (type == 0) {
         int *mas = (int*) malloc(size * sizeof(int));
-
         if (mas == NULL) return NULL;
-
         for (int i = 0; i < size; ++i) {
-            mas[i] = minVal + rand() % maxVal;
+            mas[i] = minVal + rand() % (maxVal - minVal + 1);
         }
-
         return mas;
     }
 
-    // создание обратно упорядоченного массива
+    // обратно упорядоченный
     else if (type == 1) {
         int *mas = (int*) malloc(size * sizeof(int));
-
         if (mas == NULL) return NULL;
-        if (size == 0) return mas;
-
         mas[0] = maxVal;
-
         for (int i = 1; i < size; ++i) {
             mas[i] = mas[i - 1] - 1;
         }
-
         return mas;
-    } else if (type == 2) {
+    }
+
+    // почти отсортированный
+    else if (type == 2) {
         int *mas = (int*) malloc(size * sizeof(int));
-
         if (mas == NULL) return NULL;
-        if (size == 0) return mas;
-
         mas[0] = minVal;
-
         for (int i = 1; i < size; ++i) {
             mas[i] = mas[i - 1] + 1;
         }
-
         int swaps = 1 + rand() % 4;
-
         for (int j = 0; j < swaps; ++j) {
             int idx1 = rand() % size;
             int idx2 = rand() % size;
@@ -198,22 +188,35 @@ int * createArray(int size, int minVal, int maxVal, int type) {
             mas[idx2] = temp;
         }
         return mas;
+
+    // мало уникальных
+    } else if (type == 3) {
+
+        int* mas = (int*) malloc(size * sizeof(int));
+        if (mas == NULL) return NULL;
+
+        for (int i = 0; i < size; ++i) {
+            mas[i] = 1 + rand() % (2 - 1 + 1);
+        }
+        return mas;
     }
+
+    return NULL;
 }
 
 
 
-//!!!!Нужно сгенерировать данные , что бы увидеть результат!!!
+// !!!!Нужно сгенерировать данные , что бы увидеть результат!!!
 void generateNewData()
 {
     //Тут задается общее количество переменных. и генерируются данные
     const int SIZE = 16;
-    //int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
-    //createListFromArray(g.head, arr)
+    int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
+    buildListFromArray(&g.head, arr, SIZE);
     //Инициализация состояния g
-//    g.size     = SIZE;
-//    g.maxValue = findMax(g.head);
-//    if (g.maxValue < 1) g.maxValue = 1;
+    g.size     = SIZE;
+    g.maxValue = findMax(g.head);
+    if (g.maxValue < 1) g.maxValue = 1;
 }
 
 // ============================================================
@@ -313,19 +316,13 @@ bool stepBubble()
 }
 
 // -------------------- Ваша сортировка -----------------
-bool someSort()
+bool stepSimple()
 {
-
+    if (!g.head || g.size < 2) return true;
 
     return false;
 }
-// -------------------- Insertion --------------------
-bool stepInsertion()
-{
-    //Эта функция не нужна, убрать!
 
-    return false;
-}
 
 // ============================================================
 //                   Рисуем bars. Эту функцию смотрим внимательно
@@ -421,7 +418,7 @@ public:
 
         comboAlgo = new QComboBox;
         comboAlgo->addItem("Bubble Sort");
-        comboAlgo->addItem("Your SORT!!!!!!");
+        comboAlgo->addItem("Simple Sort");
 
 
 
@@ -444,7 +441,7 @@ public:
         btnGenerate = new QPushButton("Сгенерировать");
 
         sliderSpeed = new QSlider(Qt::Horizontal);
-        sliderSpeed->setRange(50, 800);
+        sliderSpeed->setRange(1, 800);
         sliderSpeed->setValue(220);
         sliderSpeed->setMinimumWidth(150);
         lblSpeed = new QLabel("220 мс");
@@ -552,8 +549,7 @@ private slots:
         }
     }
 
-    void onStart()
-    {
+    void onStart() {
         if (g.finished) {
             resetAlgorithmState();
             canvas->update();
@@ -572,8 +568,7 @@ private slots:
         btnStart->setText("Старт");
     }
 
-    void onReset()
-    {
+    void onReset() {
         timer->stop();
         generateNewData();
         resetAlgorithmState();
@@ -582,8 +577,7 @@ private slots:
         btnStart->setText("Старт");
     }
 
-    void onGenerate()
-    {
+    void onGenerate() {
         timer->stop();
         g.genMin    = spinMin->value();
         g.genMax    = spinMax->value();
@@ -640,8 +634,7 @@ private:
     QTimer      *timer;
 };
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setStyle("Fusion");
 
